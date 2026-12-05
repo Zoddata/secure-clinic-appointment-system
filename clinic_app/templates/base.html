@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Secure Clinic{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="{{ url_for('main.index') }}"><span class="brand-icon" aria-hidden="true">+</span> Secure Clinic</a>
+      <span class="nav-links">
+        {% if current_user %}
+          <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+
+          <form class="inline-form" method="post" action="{{ url_for('main.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="link-button" type="submit">Sign out</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('main.index') }}#team">Our clinicians</a>
+          <a href="{{ url_for('main.login') }}">Sign in</a>
+          <a href="{{ url_for('main.register') }}">Register</a>
+        {% endif %}
+      </span>
+    </div>
+  </header>
+  <main class="wrap" id="main-content">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for message in messages %}
+          <p class="flash" role="alert">{{ message }}</p>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="wrap muted">
+    <p>COM7033 clinic demo · Fictional data and AI-generated clinician portraits</p>
+  </footer>
+</body>
+</html>

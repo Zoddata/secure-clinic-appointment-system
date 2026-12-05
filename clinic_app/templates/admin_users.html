@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Manage users — Secure Clinic{% endblock %}
+{% block content %}
+<section class="panel fade-in">
+  <h1>Manage users</h1>
+  <p>Signed in as <strong>{{ user.name }}</strong> ({{ user.role }}).</p>
+  <p><a class="btn btn-secondary" href="{{ url_for('main.admin_dashboard') }}">Back to dashboard</a></p>
+
+  <h2>Create a staff account</h2>
+  <form method="post" action="{{ url_for('main.admin_users') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="name">Name</label>
+    <input id="name" name="name" type="text" required>
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" required>
+    <label for="role">Role</label>
+    <select id="role" name="role" required>
+      <option value="">Choose a role…</option>
+      <option value="clinician">Clinician</option>
+      <option value="administrator">Administrator</option>
+    </select>
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" required>
+    <label for="confirm_password">Confirm password</label>
+    <input id="confirm_password" name="confirm_password" type="password" required>
+    <p class="muted">Staff accounts are for clinicians and administrators only. Patient accounts are created by public registration.</p>
+    <button class="btn" type="submit">Create staff account</button>
+  </form>
+
+  <h2>All users</h2>
+  {% for u in users %}
+    <article class="appt-card">
+      <div class="appt-head">
+        <strong>{{ u.name }}</strong>
+        <span class="status-badge {% if u.is_active %}status-completed{% else %}status-cancelled{% endif %}">{% if u.is_active %}Active{% else %}Deactivated{% endif %}</span>
+      </div>
+      <p class="muted">{{ u.email }} · {{ u.role }} · joined {{ u.created_at | london }}</p>
+      {% if u.is_active %}
+        <form method="post" action="{{ url_for('main.deactivate_user', target_id=u.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-secondary" type="submit">Deactivate</button>
+        </form>
+      {% else %}
+        <form method="post" action="{{ url_for('main.activate_user', target_id=u.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn" type="submit">Activate</button>
+        </form>
+      {% endif %}
+    </article>
+  {% endfor %}
+</section>
+{% endblock %}

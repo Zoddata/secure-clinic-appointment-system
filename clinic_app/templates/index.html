@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Secure Clinic · Patient appointments{% endblock %}
+{% block content %}
+{% set patient = current_user and current_user.role == 'patient' %}
+<section class="welcome fade-in">
+  <div class="welcome-copy">
+    <p class="eyebrow">Patient appointments</p>
+    <h1>Book a clinic<br>appointment.</h1>
+    <p>Choose a clinician, suggest a time and track your appointment online. The clinic will confirm your booking.</p>
+    <div class="actions">
+      {% if patient %}
+      <a class="btn" href="{{ url_for('main.request_appointment') }}">Request an appointment</a>
+      {% elif current_user %}
+      <a class="btn" href="{{ url_for('main.dashboard') }}">Open your dashboard</a>
+      {% else %}
+      <a class="btn" href="{{ url_for('main.login') }}">Sign in to request a visit</a>
+      {% endif %}
+      <a class="btn btn-secondary" href="#team">Meet the team</a>
+    </div>
+  </div>
+  <figure class="welcome-image">
+    <img src="{{ url_for('static', filename='photos/maya.webp') }}" alt="Fictional clinic clinician in a consultation room" width="900" height="600">
+    <figcaption><strong>Clinic hours</strong><span>9:00 am–5:00 pm · UK time</span></figcaption>
+  </figure>
+</section>
+
+<section id="team" class="team-section fade-in" aria-labelledby="team-heading">
+  <div class="section-heading"><div><h2 id="team-heading">Meet the clinic team</h2><p class="muted">Choose a preferred clinician when you request a visit.</p></div></div>
+  <div class="team-grid">
+    {% for clinician in clinicians %}
+    <article class="profile">
+      {% if clinician.photo %}
+      <img class="portrait" src="{{ url_for('static', filename='photos/' ~ clinician.photo) }}" alt="AI-generated portrait of {{ clinician.name }}" width="900" height="600" loading="lazy">
+      {% else %}
+      <div class="portrait initials" aria-hidden="true">{{ clinician.name[:1] | upper }}</div>
+      {% endif %}
+      <div class="profile-body">
+        <p class="eyebrow">{{ clinician.specialty }}</p>
+        <h3>{{ clinician.name }}</h3>
+        <p>{{ clinician.bio }}</p>
+        {% if clinician.id and patient %}
+        <a class="btn btn-secondary" href="{{ url_for('main.request_appointment', preferred_clinician_id=clinician.id) }}">Request with {{ clinician.name }}</a>
+        {% elif not clinician.id %}
+        <p class="muted">Example profile · Account setup required</p>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

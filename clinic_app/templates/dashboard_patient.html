@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Patient dashboard — Secure Clinic{% endblock %}
+{% block content %}
+<section class="panel fade-in">
+  <header class="dashboard-heading fade-in">
+    <div><p class="eyebrow" data-role="{{ user.role }}">Patient dashboard</p><h1>Welcome, {{ user.name }}</h1></div>
+    <div class="actions"><a class="btn" href="{{ url_for('main.request_appointment') }}">Request an appointment</a><a class="btn btn-secondary" href="{{ url_for('main.index') }}#team">Meet the clinicians</a></div>
+  </header>
+  <aside class="next-visit">
+    <p class="eyebrow">Next appointment</p>
+    {% if next_visit %}
+      <h2>{{ next_visit.scheduled_at | london }}</h2>
+      <p>{{ next_visit.appointment_type }} · {{ next_visit.clinician_name }}</p>
+    {% else %}
+      <h2>No confirmed appointment</h2>
+      <p>Once the clinic confirms a request, your next visit will appear here.</p>
+    {% endif %}
+  </aside>
+  <p><a href="{{ url_for('main.appointment_archive') }}">View archived appointment history</a></p>
+
+  <h2>My appointments</h2>
+  {% if appointments %}
+    {% for appt in appointments %}
+      <article class="appt-card">
+        <div class="appt-head">
+          <strong>{{ appt.appointment_type }}</strong>
+          <span class="status-badge status-{{ appt.status|lower }}">{{ appt.status }}</span>
+        </div>
+        <p class="muted">Submitted {{ appt.created_at | london }}</p>
+        {% if appt.scheduled_at %}
+          <p><strong>Confirmed time:</strong> {{ appt.scheduled_at | london }}</p>
+        {% elif appt.preferred_at %}
+          <p><strong>Preferred time:</strong> {{ appt.preferred_at | london }}</p>
+          <p class="muted">Not scheduled yet.</p>
+        {% else %}
+          <p class="muted">Not scheduled yet.</p>
+        {% endif %}
+        {% if appt.clinician_name %}<p><strong>Clinician:</strong> {{ appt.clinician_name }}</p>
+        {% elif appt.preferred_clinician %}<p><strong>Preferred clinician:</strong> {{ appt.preferred_clinician }}</p>{% endif %}
+        {% if appt.status == "Requested" %}
+          <form method="post" action="{{ url_for('main.cancel_appointment', appointment_id=appt.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-secondary" type="submit">Cancel this appointment</button>
+          </form>
+        {% endif %}
+      </article>
+    {% endfor %}
+  {% else %}
+    <p>You have no appointments yet. Use the button above to request one.</p>
+  {% endif %}
+
+</section>
+{% endblock %}

@@ -1,0 +1,10 @@
+# Local secrets and generated files — never commit these.
+.env
+instance/
+*.db
+*.sqlite3
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store

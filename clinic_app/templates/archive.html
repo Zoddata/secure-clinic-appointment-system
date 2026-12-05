@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Archived appointments · Secure Clinic{% endblock %}
+{% block content %}
+<section class="panel fade-in">
+  <header class="section-heading"><div><h1>Archived appointments</h1><p class="muted">Past records kept for reference.</p></div><a class="btn btn-secondary" href="{{ url_for('main.dashboard') }}">Back to dashboard</a></header>
+  {% for appt in rows %}
+  <article class="appt-card compact-row">
+    <div><strong>{{ appt.appointment_type }}{% if role != 'patient' %} · {{ appt.patient_name }}{% endif %}</strong>
+      <p class="muted">{{ appt.clinician_name or 'No clinician assigned' }}{% if appt.scheduled_at %} · {{ appt.scheduled_at | london }}{% endif %}</p>
+      <p class="muted">Archived {{ appt.archived_at | london }}</p></div>
+    <span class="status-badge status-{{ appt.status | lower }}">{{ appt.status }}</span>
+    {% if role == 'clinician' %}<a class="btn btn-secondary" href="{{ url_for('main.clinician_appointment_detail', appointment_id=appt.id) }}">Open consultation</a>{% endif %}
+  </article>
+  {% else %}<p class="empty">There are no archived appointments to show.</p>{% endfor %}
+  {% if show_next %}<a class="btn btn-secondary" href="{{ url_for('main.appointment_archive', before=rows[-1].id) }}">Older records</a>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,186 @@
+/* Stage 1 base styles. The full gradient login panel, role dashboards
+   and responsive appointment cards arrive in Stage 7; the gradient
+   itself is defined here so later stages reuse the same colours. */
+:root {
+  --teal: #0f766e;
+  --indigo: #4338ca;
+  --gradient: linear-gradient(135deg, var(--teal), var(--indigo));
+  --surface: #ffffff;
+  --bg: #f4f6f8;
+  --text: #1f2937;
+  --muted: #6b7280;
+}
+* { box-sizing: border-box; }
+body { font-family: Arial, Helvetica, sans-serif; margin: 0; background: var(--bg); color: var(--text); }
+.wrap { max-width: 900px; margin: 0 auto; padding: 0 16px; }
+.site-header { background: var(--gradient); color: #fff; padding: 16px 0; }
+.site-header a { color: #fff; text-decoration: none; }
+.brand { font-weight: bold; font-size: 20px; margin-right: 12px; }
+.tagline { font-size: 14px; opacity: 0.9; }
+main { padding: 24px 0 40px; }
+.panel { background: var(--surface); border: 1px solid #ddd; border-radius: 8px; padding: 24px; }
+.muted { color: var(--muted); font-size: 14px; }
+/* Visible keyboard focus — required for accessibility (Stage 7 checks it). */
+a:focus-visible, button:focus-visible, input:focus-visible {
+  outline: 3px solid var(--indigo); outline-offset: 2px;
+}
+/* Short fade-in, disabled for users who prefer reduced motion. */
+.fade-in { animation: fade-in 0.4s ease-in; }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .fade-in { animation: none; }
+}
+
+/* ---- Stage 2: navigation, forms, buttons, messages ---- */
+.nav { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.nav-links { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.nav-links a { color: #fff; }
+.signed-in { font-size: 14px; opacity: 0.95; }
+.inline-form { display: inline; margin: 0; }
+.link-button { background: none; border: none; color: #fff; font: inherit;
+  cursor: pointer; text-decoration: underline; padding: 0; }
+.link-button:hover { opacity: 0.85; }
+.flash { background: #fff3cd; border: 1px solid #e0c36a; padding: 10px 14px;
+  border-radius: 4px; margin-bottom: 12px; }
+/* Gradient panel header: the teal-to-indigo gradient on the login and
+   registration panels (full gradient styling arrives in Stage 7). */
+.auth-panel { padding-top: 0; overflow: hidden; }
+.panel-head { background: var(--gradient); color: #fff; padding: 20px 24px;
+  margin: 0 -24px 20px; }
+.panel-head h1 { margin: 0 0 4px; }
+.panel-head p { margin: 0; opacity: 0.95; }
+label { display: block; margin: 14px 0 4px; font-weight: bold; }
+input, select, textarea { width: 100%; padding: 10px; border: 1px solid #bbb; border-radius: 4px; font-size: 15px; font-family: inherit; }
+textarea { resize: vertical; }
+.btn { background: var(--gradient); color: #fff; border: none; padding: 11px 20px;
+  border-radius: 4px; cursor: pointer; font-size: 15px; margin-top: 16px;
+  transition: opacity 0.2s ease-in; }
+.btn:hover { opacity: 0.88; }
+.btn-secondary { background: #fff; color: var(--indigo); border: 1px solid var(--indigo); }
+.btn-secondary:hover { background: #eef2ff; opacity: 1; }
+a.btn { text-decoration: none; display: inline-block; }
+
+/* ---- Stage 3: appointment cards and status badges ---- */
+/* Cards stack on every screen width, so they read well on a phone;
+   the wider table-style layout arrives with the admin views. */
+.appt-card { background: var(--surface); border: 1px solid #ddd; border-radius: 8px;
+  padding: 16px; margin: 12px 0; }
+.appt-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.appt-head strong { font-size: 17px; }
+/* Every badge shows a text label as well as a colour, so status is
+   never carried by colour alone. */
+.status-badge { border-radius: 12px; padding: 2px 10px; font-size: 13px; font-weight: bold; }
+.status-requested { background: #fef3c7; color: #92400e; }
+.status-confirmed { background: #dbeafe; color: #1e40af; }
+.status-completed { background: #d1fae5; color: #065f46; }
+.status-cancelled { background: #e5e7eb; color: #374151; }
+@media (max-width: 600px) {
+  .panel, .auth-panel { padding: 16px; }
+  .panel-head { margin: 0 -16px 16px; padding: 16px; }
+  .nav-links { margin-left: 0; }
+}
+
+/* ---- Stage 4 timetable: 30-minute slot grid ---- */
+/* Buttons in a wrapping grid: 4 across on desktop, 2–3 on a phone.
+   Booked and past slots are disabled and greyed, with a text label
+   as well as the colour, so availability is never colour alone. */
+.slot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 8px; margin: 12px 0; }
+.slot-grid form { margin: 0; }
+.slot-btn { width: 100%; padding: 10px 6px; font-size: 14px; }
+.slot-preferred { outline: 2px solid var(--indigo); outline-offset: 1px; }
+.slot-booked, .slot-past { background: #e5e7eb; color: #6b7280; cursor: not-allowed; opacity: 1; }
+.slot-booked:hover, .slot-past:hover { opacity: 1; }
+
+/* Shared clinic design and responsive worklists. */
+:root {
+  --teal: #12695d;
+  --indigo: #373b75;
+  --gradient: linear-gradient(128deg, #12695d, #373b75);
+  --bg: #f4f7f4;
+  --text: #162d2b;
+  --muted: #4b6461;
+  --line: #d9e5df;
+}
+body { font-family: "Segoe UI", system-ui, sans-serif; line-height: 1.55; }
+.wrap { max-width: 1200px; padding-inline: clamp(16px, 4vw, 44px); }
+main.wrap { padding-block: clamp(20px, 4vw, 48px); min-height: 68vh; }
+footer.wrap { border-top: 1px solid var(--line); padding-block: 18px; }
+h1, h2, h3 { line-height: 1.12; letter-spacing: -.035em; margin: 0 0 .5em; }
+h1 { font-size: clamp(2rem, 4vw, 3.3rem); }
+h2 { font-size: clamp(1.45rem, 2.7vw, 2rem); margin-top: 1.3em; }
+h3 { font-size: 1.35rem; }
+p { margin-block: .45em .9em; }
+a { color: #215c63; text-underline-offset: .2em; }
+.site-header { background: #fcfdfa; color: var(--text); border-bottom: 1px solid var(--line); }
+.site-header a, .link-button { color: var(--text); }
+.nav, .nav-links { gap: 12px 22px; }
+.brand { display: inline-flex; align-items: center; gap: 9px; margin: 0; }
+.brand-icon { display: inline-grid; place-items: center; width: 34px; height: 34px;
+  border-radius: 10px; color: white; font-size: 1.5rem; line-height: 1; background: var(--gradient); }
+.skip-link { position: fixed; inset: 8px auto auto 8px; transform: translateY(-150%);
+  padding: 10px; background: white; z-index: 2; }
+.skip-link:focus { transform: none; }
+:where(a, button, input, select, textarea, summary):focus-visible { outline: 3px solid #4b54a3; outline-offset: 3px; }
+.panel { padding: clamp(17px, 3vw, 34px); border-radius: 23px; border-color: var(--line); }
+.auth-panel { max-width: 720px; margin: auto; padding-top: 0; }
+.panel-head { padding: clamp(17px, 3vw, 34px); margin-inline: calc(-1 * clamp(17px, 3vw, 34px)); }
+.panel-head h1 { font-size: clamp(1.8rem, 3vw, 2.6rem); }
+.btn { border-radius: 10px; font-weight: 650; min-height: 44px; margin-top: 8px; }
+.btn-secondary { border-color: #9abbb0; color: #15564d; }
+.btn-secondary:hover { background: #e9f4ee; }
+input, select, textarea { border-color: #a5bcb5; border-radius: 9px; min-height: 44px; background: #fff; }
+.flash { border-radius: 10px; }
+.welcome { display: grid; grid-template-columns: 1fr .92fr; border: 1px solid var(--line);
+  border-radius: 27px; overflow: hidden; background: linear-gradient(145deg, #e4f2e8, #fbfbf6); }
+.welcome-copy { padding: clamp(24px, 5vw, 65px); align-self: center; }
+.welcome h1 { font-size: clamp(2.4rem, 6vw, 5rem); line-height: .99; }
+.welcome-copy > p:not(.eyebrow) { max-width: 42ch; }
+.welcome-image { position: relative; display: grid; margin: 0; min-height: 320px; }
+.welcome-image img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+.welcome-image figcaption { position: relative; align-self: end; justify-self: start; display: grid;
+  margin: 18px; padding: 12px 19px; border-radius: 13px; background: #fcfdfa; }
+.eyebrow { color: #28655e; font-weight: 750; font-size: .76rem; letter-spacing: .13em; text-transform: uppercase; }
+.actions, .section-heading, .dashboard-heading, .compact-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.section-heading, .dashboard-heading { justify-content: space-between; }
+.dashboard-heading { margin-bottom: 22px; }
+.team-section { margin-top: 32px; }
+.team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px; }
+.profile { overflow: hidden; background: white; border: 1px solid var(--line); border-radius: 17px; }
+.portrait { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; object-position: center 28%; }
+.initials { display: grid; place-items: center; font-size: 3rem; background: #e4f2e8; color: #17645a; }
+.profile-body { padding: 20px; }
+.metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+.metric, .next-visit { display: block; text-decoration: none; padding: clamp(15px, 3vw, 24px); border: 1px solid var(--line);
+  border-radius: 17px; background: #eaf4ed; color: var(--text); }
+.metric strong { display: block; font-size: 2rem; }
+.next-visit h2 { margin-top: 0; }
+.filter-grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr auto; gap: 12px; align-items: end; }
+.filter-grid .actions .btn { margin-top: 0; }
+.appt-card { border-color: var(--line); border-radius: 13px; }
+.appt-card .muted { margin-block: 4px; }
+.compact-row > div { flex: 1 1 220px; }
+.schedule-detail { margin-top: 10px; }
+.schedule-detail summary { color: #15564d; font-weight: 700; cursor: pointer; padding-block: 6px; }
+.schedule-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.schedule-fields label, .schedule-fields input, .schedule-fields select { grid-column: 1 / -1; }
+.schedule-fields button { grid-column: 1 / -1; justify-self: start; }
+.slot-btn { margin-top: 0; }
+.pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: .92rem; }
+.empty { color: var(--muted); padding: 14px; border: 1px dashed var(--line); border-radius: 12px; }
+#team, #requested, #confirmed, #closed { scroll-margin-top: 16px; }
+.appt-head, .profile-body, .nav { overflow-wrap: anywhere; }
+@media (max-width: 850px) {
+  .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  .welcome, .filter-grid { grid-template-columns: minmax(0, 1fr); }
+  .welcome-image { min-height: 230px; }
+  .nav-links { margin-left: 0; }
+  .auth-panel { padding-top: 0; }
+  .filter-grid label { margin-top: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fade-in { animation: none; }
+  .btn { transition: none; }
+}

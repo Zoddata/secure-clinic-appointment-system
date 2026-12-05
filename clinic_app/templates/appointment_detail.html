@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Appointment — Secure Clinic{% endblock %}
+{% block content %}
+<section class="panel fade-in">
+  <h1>{{ appt.patient_name }} — {{ appt.appointment_type }}</h1>
+  <div class="appt-head">
+    <span class="status-badge status-{{ appt.status|lower }}">{{ appt.status }}</span>
+  </div>
+  {% if appt.archived_at %}
+    <p class="muted">This appointment is archived. It no longer appears in the worklists, but the record is kept.</p>
+  {% endif %}
+  <p><strong>Confirmed time:</strong> {{ appt.scheduled_at | london }}</p>
+  <p class="muted">Submitted {{ appt.created_at | london }}</p>
+  {% if appt.preferred_at %}
+    <p class="muted">Patient's preferred time was {{ appt.preferred_at | london }}.</p>
+  {% endif %}
+
+  <h2>Reason given by the patient</h2>
+  {% if reason_error %}
+    <p>{{ reason_error }}</p>
+  {% else %}
+    <p>{{ reason }}</p>
+  {% endif %}
+
+  <h2>Clinical notes</h2>
+  {% if notes %}
+    {% for note in notes %}
+      <article class="appt-card">
+        <p>{{ note.text }}</p>
+        <p class="muted">{{ note.created_at | london }}</p>
+      </article>
+    {% endfor %}
+  {% else %}
+    <p class="muted">No notes yet. Notes are private to you as the assigned clinician.</p>
+  {% endif %}
+
+  {% if appt.status == "Confirmed" %}
+    <form method="post" action="{{ url_for('main.add_clinical_note', appointment_id=appt.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="note">Add a private note</label>
+      <textarea id="note" name="note" rows="4" maxlength="2000" required></textarea>
+      <p class="muted">Notes are stored encrypted and are never shown to the patient or the administrator.</p>
+      <button class="btn" type="submit">Save note</button>
+    </form>
+    <form method="post" action="{{ url_for('main.complete_appointment', appointment_id=appt.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-secondary" type="submit">Mark as Completed</button>
+    </form>
+  {% else %}
+    <p class="muted">This appointment is {{ appt.status }}. Notes can only be added while it is Confirmed.</p>
+  {% endif %}
+
+  <p><a class="btn btn-secondary" href="{{ url_for('main.clinician_dashboard') }}">Back to my appointments</a></p>
+</section>
+{% endblock %}

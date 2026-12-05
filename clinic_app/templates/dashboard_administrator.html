@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}Administrator dashboard — Secure Clinic{% endblock %}
+{% block content %}
+<section class="panel fade-in">
+  <header class="dashboard-heading">
+    <div><p class="eyebrow">Scheduling and operations</p><h1>Administrator dashboard</h1></div>
+    <div class="actions">
+      <a class="btn btn-secondary" href="{{ url_for('main.admin_users') }}">Manage users</a>
+      <a class="btn btn-secondary" href="{{ url_for('main.audit_history') }}">Audit history</a>
+      <a class="btn btn-secondary" href="{{ url_for('main.appointment_archive') }}">Archive</a>
+    </div>
+  </header>
+  <div class="metrics">
+    <a class="metric" href="{{ url_for('main.admin_dashboard') }}#requested"><span>Awaiting scheduling</span><strong>{{ counts.waiting }}</strong></a>
+    <a class="metric" href="{{ url_for('main.admin_dashboard', filter_day=today) }}#confirmed"><span>Confirmed today</span><strong>{{ counts.today }}</strong></a>
+  </div>
+  <form class="filter-grid" method="get" action="{{ url_for('main.admin_dashboard') }}">
+    <div><label for="q">Find patient</label><input id="q" name="q" type="search" maxlength="100" value="{{ q }}" placeholder="Search by name"></div>
+    <div><label for="filter_clinician">Clinician</label><select id="filter_clinician" name="filter_clinician">
+      <option value="">All clinicians</option>
+      {% for c in clinicians %}<option value="{{ c.id }}"{% if filter_clinician == c.id|string %} selected{% endif %}>{{ c.name }}</option>{% endfor %}
+    </select></div>
+    <div><label for="filter_day">Date</label><input id="filter_day" name="filter_day" type="date" value="{{ filter_day }}"></div>
+    <div class="actions"><button class="btn" type="submit">Apply filters</button><a class="btn btn-secondary" href="{{ url_for('main.admin_dashboard') }}">Clear</a></div>
+  </form>
+  {% macro keep_filters(section) %}
+    <input type="hidden" name="q" value="{{ q }}">
+    <input type="hidden" name="filter_day" value="{{ filter_day }}">
+    <input type="hidden" name="filter_clinician" value="{{ filter_clinician }}">
+    <input type="hidden" name="{{ section }}_page" value="{{ paging[section].page }}">
+  {% endmacro %}
+  {% macro pagination(section) %}
+    {% set info = paging[section] %}
+    {% if info.pages > 1 %}
+    <nav class="pagination" aria-label="{{ section|capitalize }} appointment pages">
+      {% for offset, label in [(-1, 'Previous'), (1, 'Next')] %}
+        {% set target = info.page + offset %}
+        {% if 1 <= target <= info.pages %}
+        <a href="{{ url_for('main.admin_dashboard', q=q, filter_day=filter_day, filter_clinician=filter_clinician, **{(section ~ '_page'):target}) }}#{{ section }}">{{ label }}</a>
+        {% endif %}
+      {% endfor %}
+      <span>Page {{ info.page }} of {{ info.pages }} · {{ info.count }} records</span>
+    </nav>
+    {% endif %}
+  {% endmacro %}
+  <h2 id="requested">Requested appointments</h2>
+  {% if requested %}
+    {% for appt in requested %}
+      <article class="appt-card">
+        <div class="appt-head">
+          <strong>{{ appt.patient_name }} — {{ appt.appointment_type }}</strong>
+          <span class="status-badge status-requested">Requested</span>
+        </div>
+        <p class="muted">Submitted {{ appt.created_at | london }}</p>
+        {% if appt.preferred_at %}
+          <p><strong>Patient's preferred time:</strong> {{ appt.preferred_at | london }}</p>
+        {% else %}
+          <p class="muted">No preferred time given.</p>
+        {% endif %}
+        {% if appt.preferred_clinician %}<p><strong>Preferred clinician:</strong> {{ appt.preferred_clinician }}</p>{% endif %}
+        <details class="schedule-detail"{% if slots and slots_appointment_id == appt.id|string %} open{% endif %}>
+        <summary>Schedule appointment</summary>
+        <form class="schedule-fields" method="get" action="{{ url_for('main.admin_dashboard') }}">
+          {{ keep_filters('requested') }}
+          <input type="hidden" name="slots_for" value="{{ appt.id }}">
+          <label for="clinician-{{ appt.id }}">Clinician</label>
+          <select id="clinician-{{ appt.id }}" name="clinician_id" required>
+            <option value="">Choose a clinician…</option>
+            {% for c in clinicians %}
+              <option value="{{ c.id }}"
+                {% if slots and slots_appointment_id == appt.id|string and slots_clinician_id == c.id|string or (not (slots and slots_appointment_id == appt.id|string) and appt.preferred_clinician_id == c.id) %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+          </select>
+          <label for="date-{{ appt.id }}">Date</label>
+          <input id="date-{{ appt.id }}" name="date" type="date"
+                 value="{% if slots and slots_appointment_id == appt.id|string %}{{ slots_date }}{% else %}{{ appt.preferred_at | london_date }}{% endif %}" required>
+          <button class="btn btn-secondary" type="submit">Show available times</button>
+        </form>
+        {% if slots and slots_appointment_id == appt.id|string %}
+          <div class="slot-grid">
+            {% for slot in slots %}
+              {% if slot.status == "available" %}
+                <form method="post" action="{{ url_for('main.confirm_appointment', appointment_id=appt.id) }}">
+          {{ keep_filters('requested') }}
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="clinician_id" value="{{ slots_clinician_id }}">
+                  <input type="hidden" name="scheduled_at" value="{{ slots_date }}T{{ slot.value }}">
+                  <button class="btn slot-btn{% if slot.is_preferred %} slot-preferred{% endif %}" type="submit">{{ slot.label }}{% if slot.is_preferred %} · Preferred{% endif %}</button>
+                </form>
+              {% else %}
+                <button class="btn slot-btn slot-{{ slot.status }}" type="button" disabled>{{ slot.label }} · {% if slot.status == "booked" %}Booked{% else %}Past{% endif %}</button>
+              {% endif %}
+            {% endfor %}
+          </div>
+          <p class="muted">Slots are 30 minutes, 9:00 am–5:00 pm London time. Last start 4:30 pm.</p>
+        {% endif %}
+        </details>
+      </article>
+    {% endfor %}
+  {% else %}
+    <p>No requested appointments waiting.</p>
+  {% endif %}
+
+  {{ pagination('requested') }}
+  <h2 id="confirmed">Confirmed appointments</h2>
+  {% if confirmed %}
+    {% for appt in confirmed %}
+      <article class="appt-card">
+        <div class="appt-head">
+          <strong>{{ appt.patient_name }} — {{ appt.appointment_type }}</strong>
+          <span class="status-badge status-confirmed">Confirmed</span>
+        </div>
+        <p>With {{ appt.clinician_name }} at {{ appt.scheduled_at | london }}</p>
+        <form method="post" action="{{ url_for('main.admin_cancel_appointment', appointment_id=appt.id) }}">
+          {{ keep_filters('confirmed') }}
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-secondary" type="submit">Cancel this appointment</button>
+        </form>
+      </article>
+    {% endfor %}
+  {% else %}
+    <p class="muted">Nothing confirmed yet.</p>
+  {% endif %}
+
+  {{ pagination('confirmed') }}
+  <h2 id="closed">Closed appointments</h2>
+  <p class="muted">Completed or Cancelled appointments. Archiving removes them from the worklists but keeps the record.</p>
+  {% if closed %}
+    {% for appt in closed %}
+      <article class="appt-card">
+        <div class="appt-head">
+          <strong>{{ appt.patient_name }} — {{ appt.appointment_type }}</strong>
+          <span class="status-badge status-{{ appt.status|lower }}">{{ appt.status }}</span>
+        </div>
+        <p>With {{ appt.clinician_name or "no clinician" }}{% if appt.scheduled_at %} at {{ appt.scheduled_at | london }}{% endif %}</p>
+        <form method="post" action="{{ url_for('main.archive_appointment', appointment_id=appt.id) }}">
+          {{ keep_filters('closed') }}
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-secondary" type="submit">Archive</button>
+        </form>
+      </article>
+    {% endfor %}
+  {% else %}
+    <p class="muted">No closed appointments to archive.</p>
+  {% endif %}
+
+  {{ pagination('closed') }}
+</section>
+{% endblock %}

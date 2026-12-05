@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Request an appointment — Secure Clinic{% endblock %}
+{% block content %}
+<section class="panel auth-panel fade-in">
+  <div class="panel-head">
+    <h1>Request an appointment</h1>
+    <p>Choose your appointment type, clinician and preferred time.</p>
+  </div>
+  <form method="post" action="{{ url_for('main.request_appointment') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="appointment_type">Appointment type</label>
+    <select id="appointment_type" name="appointment_type" required>
+      <option value="" {% if not appointment_type %}selected{% endif %}>Choose a type…</option>
+      {% for t in types %}
+        <option value="{{ t }}" {% if appointment_type == t %}selected{% endif %}>{{ t }}</option>
+      {% endfor %}
+    </select>
+    <label for="preferred_clinician_id">Preferred clinician (optional)</label>
+    <select id="preferred_clinician_id" name="preferred_clinician_id">
+      <option value="">No preference</option>
+      {% for clinician in clinicians %}
+        <option value="{{ clinician.id }}"{% if selected_clinician == clinician.id|string %} selected{% endif %}>{{ clinician.name }}</option>
+      {% endfor %}
+    </select>
+    <label for="reason">Reason for the appointment</label>
+    <textarea id="reason" name="reason" rows="4" maxlength="500"
+              required>{{ reason }}</textarea>
+    <p class="muted">Your reason is stored encrypted. Only the clinician
+    assigned to your appointment will be able to read it.</p>
+    <label for="preferred_at">Preferred date and time (optional)</label>
+    <input id="preferred_at" name="preferred_at" type="datetime-local"
+           value="{{ preferred_at }}">
+    <p class="muted">Clinic hours are 9:00 am to 5:00 pm UK time. The clinic will confirm your clinician and appointment time.</p>
+    <button class="btn" type="submit">Submit request</button>
+    <a class="btn btn-secondary" href="{{ url_for('main.patient_dashboard') }}">Back to my appointments</a>
+  </form>
+</section>
+{% endblock %}

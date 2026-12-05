@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Clinician dashboard — Secure Clinic{% endblock %}
+{% block content %}
+<section class="panel fade-in">
+  <header class="dashboard-heading">
+    <div><p class="eyebrow">Clinician dashboard</p><h1>{{ user.name }}</h1></div>
+    <a class="btn btn-secondary" href="{{ url_for('main.appointment_archive') }}">Archived consultations</a>
+  </header>
+
+  {% for section, title in [('today', 'Today'), ('upcoming', 'Upcoming'), ('earlier', 'Earlier confirmed appointments')] %}
+  <h2>{{ title }}</h2>
+  {% for appt in appointments if (section == 'today' and appt.scheduled_at|london_date == today) or (section == 'upcoming' and appt.scheduled_at|london_date > today) or (section == 'earlier' and appt.scheduled_at|london_date < today) %}
+    <article class="appt-card compact-row">
+      <div><strong>{{ appt.patient_name }} — {{ appt.appointment_type }}</strong><p class="muted">{{ appt.scheduled_at | london }}</p></div>
+      <span class="status-badge status-confirmed">Confirmed</span>
+      <a class="btn btn-secondary" href="{{ url_for('main.clinician_appointment_detail', appointment_id=appt.id) }}">Open appointment</a>
+    </article>
+  {% else %}
+    <p class="empty">You have no confirmed appointments in this section.</p>
+  {% endfor %}
+  {% endfor %}
+
+  <h2>Completed consultations</h2>
+  {% if completed %}
+    {% for appt in completed %}
+      <article class="appt-card">
+        <div class="appt-head">
+          <strong>{{ appt.patient_name }} — {{ appt.appointment_type }}</strong>
+          <span class="status-badge status-completed">Completed</span>
+        </div>
+        <p><strong>Scheduled:</strong> {{ appt.scheduled_at | london }}</p>
+        <p><a class="btn btn-secondary" href="{{ url_for('main.clinician_appointment_detail', appointment_id=appt.id) }}">Open appointment</a></p>
+      </article>
+    {% endfor %}
+  {% else %}
+    <p class="muted">No completed consultations yet.</p>
+  {% endif %}
+
+</section>
+{% endblock %}
