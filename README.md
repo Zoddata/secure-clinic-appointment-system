@@ -1,8 +1,5 @@
 # Secure Clinic Appointment Management System — COM7033 Assessment 1
 
-
-## Redesigned booking and dashboards
-
 Patients can browse the clinician directory, choose an optional preferred clinician
 and suggest a date and time. A request becomes a booking when an administrator
 confirms a slot. Staff can search the dashboard by patient name, filter by clinician
@@ -529,9 +526,3 @@ the final commit itself failed after the audit row was written, an
 audit row could exist for an unrecorded change. That case is
 essentially a disk failure, and it is recorded as a limitation in
 the evaluation.
-
-## AI-use statement (placeholder for your own statement)
-
-Fill this in before submission, following your university's wording:
-what AI contributed, and what you implemented, checked and understood
-yourself. Keep dated evidence (for example, this chat) in an appendix.
