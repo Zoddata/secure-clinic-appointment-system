@@ -1,4 +1,4 @@
-# Milestone plan — 8 stages
+# Milestone plan 
 
 Each stage ends with: what changed, how to run it, how to verify it,
 and a suggested Git commit message. Suggested messages are NOT commits
@@ -31,8 +31,3 @@ Initialise the repository and commit at each stage when you are ready.
 6. `Stage 6: account management, archiving, audit logging, CSRF, rate limiting and encryption`
 7. `Stage 7: responsive layout, gradient styling and reduced-motion support`
 8. `Stage 8: final tests, documentation and clean-copy verification`
-
-## Deadline
-
-Assessment due 7 December 2026. Leave time in Stage 8 for the
-demonstration rehearsal and the AI-use statement.
